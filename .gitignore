@@ -1,0 +1,10 @@
+# secrets and local settings
+.env
+# Python caches
+__pycache__/
+*.pyc
+# challenge data and checker (provided in the WorkElate participant kit)
+data/
+practice/
+check.py
+bench_*.jsonl

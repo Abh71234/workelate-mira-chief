@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chief · shift bus help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcd8,#2e2e2e);--plane:light-dark(#f0f0ec,#1c1c1c);--sign:#ffd400;--signink:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled,input:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ sign in ============ -->
+<style>
+#signin{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.board{background:#111;color:#fff;padding:40px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.board h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 18px;font-weight:800}
+.drow{display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:12px;align-items:center;border-top:1px solid #333;padding:12px 0;font-size:18px}
+.drow b{font-weight:700}.drow .g{background:var(--sign);color:var(--signink);font-weight:800;text-align:center;padding:4px 0;border-radius:3px}
+.drow .g.w{background:#fff}
+.form{padding:40px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
+.form h2{margin:0;font-size:28px}
+label{font-weight:600;font-size:15px}
+.in{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;min-height:48px}
+.btn{min-height:48px;padding:0 22px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:22px;background:var(--plane);font-size:14px;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:12px}
+.err{color:#c1121f;font-weight:600;min-height:1.5em;margin:0}
+.fine{color:var(--mute);font-size:14px;margin:0}
+@media(max-width:820px){#signin{grid-template-columns:minmax(0,1fr)}.board{padding-block:28px}}
+</style>
+<section id="signin">
+  <div class="board" aria-hidden="true">
+    <h1>Chief: where does my shift bus leave from today?</h1>
+    <div class="drow"><b>09:10</b><span>R017 · Factory shift</span><span class="g">GATE 7</span></div>
+    <div class="drow"><b>09:10</b><span>R070 · Factory shift</span><span class="g">GATE 4</span></div>
+    <div class="drow"><b>09:10</b><span>R009 · Factory shift</span><span class="g w">ASK DESK</span></div>
+  </div>
+  <form class="form" id="loginForm" novalidate>
+    <h2>Sign in</h2>
+    <p class="fine">Demo sign-in: the data has no passwords, so any work email from the data opens that rider’s view. A real deployment would use company single sign-on.</p>
+    <div><label for="email">Work email</label><input class="in" id="email" type="email" autocomplete="username" placeholder="mira.sen@tamarind.example" required></div>
+    <div><label for="org">Company</label>
+      <select class="in" id="org"><option value="TW">Tamarind Works (TW)</option><option value="ZZ">Other company (ZZ)</option></select></div>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="err" id="loginErr" role="alert"></p>
+    <div><p class="fine" style="margin-bottom:8px">Or try a rider from the data:</p><div class="chips" id="samples"></div></div>
+  </form>
+</section>
+
+<!-- ============ chat ============ -->
+<style>
+#main{min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,32px);border-bottom:2px solid var(--ink)}
+.top .who{font-weight:700}.top .who small{display:block;font-weight:400;color:var(--mute)}
+.clock{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+.clock input{width:200px;accent-color:var(--ink)}
+.clock output{font:800 22px/1 "Hanken Grotesk",sans-serif;min-width:62px}
+.ghost{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent}
+.work{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;width:100%;max-width:1240px;margin:0 auto}
+.chat{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.log{flex:1;overflow-y:auto;padding:20px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:12px;min-height:320px;max-height:calc(100vh - 210px)}
+.msg{max-width:78%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:var(--plane);border-bottom-left-radius:4px}
+.typing{color:var(--mute);font-style:italic}
+.msg small{display:block;font-size:12px;margin-top:4px;opacity:.7}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 clamp(16px,3vw,28px) 10px}
+.ask{display:flex;gap:10px;padding:12px clamp(16px,3vw,28px) 18px;border-top:1px solid var(--line)}
+.ask .in{flex:1}
+.side{padding:20px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.sign{border-radius:8px;padding:22px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;background:var(--plane);color:var(--mute)}
+.sign .big{font:800 clamp(40px,6vw,64px)/1 "Hanken Grotesk",sans-serif;letter-spacing:.01em}
+.sign .sub{font-weight:600;font-size:17px}
+.sign.ok{background:var(--sign);color:var(--signink)}
+.sign.wait{background:#111;color:#fff}.sign.wait .big{font-size:clamp(28px,4vw,40px);color:var(--sign)}
+.sign.late{background:#c1121f;color:#fff}
+.sign.gone{background:#111;color:#fff}.sign.gone .big{font-size:clamp(30px,4vw,44px)}
+.alert{display:flex;gap:12px;align-items:flex-start;margin:12px clamp(16px,3vw,28px) 0;padding:12px 14px;border-radius:8px;background:var(--sign);color:var(--signink);font-weight:600}
+.alert.late{background:#c1121f;color:#fff}
+.alert b{flex:none}.alert button{margin-left:auto;flex:none;min-height:32px;border:0;background:transparent;color:inherit;font-weight:700}
+.demo{border:1px dashed var(--line);border-radius:8px;padding:0 14px 12px}
+.demo .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.demo label{font-size:13px}.demo .in{min-height:44px;padding:8px 10px;width:96px}
+.demo .btn{min-height:44px;padding:0 16px}
+.demo .ghost{min-height:44px}
+.demo p{margin:8px 0 0}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ev{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:14px;margin:6px 0 0}
+.ev dt{color:var(--mute)}.ev dd{margin:0;overflow-wrap:anywhere}
+.ev code{font:13px ui-monospace,Consolas,monospace}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}.side{order:-1;padding-bottom:0}.chat{border-right:0}.clock{margin-left:0}.log{max-height:none}.msg{max-width:90%}}
+</style>
+<section id="main" class="hide">
+  <header class="top">
+    <div class="who" id="who"></div>
+    <div class="clock">
+      <label for="clk">Demo clock, Mon 14 Dec</label>
+      <input type="range" id="clk" min="0" max="35" step="1" value="12" aria-describedby="clkOut">
+      <output id="clkOut">08:52</output>
+      <button class="ghost" id="play" type="button" aria-pressed="false">Play</button>
+    </div>
+    <button class="ghost" id="logout" type="button">Sign out</button>
+  </header>
+  <div class="work">
+    <div class="chat">
+      <div class="alert hide" id="alert" role="alert"><b>Update</b><span id="alertText"></span><button type="button" id="alertClose" aria-label="Dismiss update">Close</button></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="quick" id="quick"></div>
+      <form class="ask" id="askForm">
+        <label for="q" class="hide">Your question</label>
+        <input class="in" id="q" autocomplete="off" placeholder="Ask about your bus, in your own words…" maxlength="500">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+    <aside class="side">
+      <div class="sign" id="sign"><span class="sub">Your gate</span><span class="big">—</span><span class="sub">Ask a question to see it</span></div>
+      <details id="why" open><summary>Why this answer</summary><dl class="ev" id="ev"></dl></details>
+      <p class="fine">Chief only states a gate when the approved transport sheet and the boarding marshal agree. Email gates never count.</p>
+      <p class="fine" id="mode"></p>
+      <details class="demo" id="demo">
+        <summary>Simulate a live change (demo)</summary>
+        <p class="fine">Posts a new transport sheet for your bus at the demo clock time. Only in this app’s memory.</p>
+        <div class="row">
+          <div><label for="dGate">New gate</label><input class="in" id="dGate" type="number" min="1" max="99" value="4"></div>
+          <div><label for="dDep">New departure</label><input class="in" id="dDep" placeholder="same" maxlength="5"></div>
+        </div>
+        <div class="row"><label><input type="checkbox" id="dConfirm" checked> Boarding marshal confirms it too</label></div>
+        <div class="row">
+          <button class="btn" type="button" id="dApply">Post change</button>
+          <button class="ghost" type="button" id="dReset">Reset data</button>
+          <button class="ghost" type="button" id="notifyBtn">Turn on system alerts</button>
+        </div>
+        <p class="fine" id="dMsg" role="status"></p>
+      </details>
+    </aside>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+let token = null, me = null;
+const START = 8 * 60 + 40;                                  // slider 0 = 08:40
+const hhmm = v => { const m = START + Number(v); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const at = () => `2026-12-14T${hhmm($("clk").value)}+05:30`;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}), body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({ error: "Unexpected server reply" }));
+  if (!r.ok) throw Object.assign(new Error(data.error || "Request failed"), { status: r.status });
+  return data;
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+async function loadSamples() {
+  try {
+    const s = await api("/api/samples");
+    $("mode").textContent = s.model ? `Replies written by ${s.model}, checked against the rules before you see them.` : "Replies use fixed English and Hindi wording (no Gemini key set).";
+    const box = $("samples"); box.textContent = "";
+    for (const x of s.samples) {
+      const b = el("button", "chip"); b.type = "button";
+      b.append(el("span", null, x.name), el("small", null, x.login));
+      b.addEventListener("click", () => { $("email").value = x.login; $("org").value = x.org; signIn(); });
+      box.append(b);
+    }
+  } catch (e) { /* samples are optional */ }
+}
+
+async function signIn() {
+  $("loginErr").textContent = "";
+  try {
+    const s = await api("/api/login", { login: $("email").value, org: $("org").value });
+    token = s.token; me = s;
+    $("who").textContent = ""; $("who").append(el("span", null, s.name), el("small", null, `${s.login} · ${s.org}`));
+    $("signin").classList.add("hide"); $("main").classList.remove("hide");
+    $("log").textContent = "";
+    say("bot", `Hi ${s.name.split(" ")[0]}! I can tell you where your shift bus leaves from today. Ask me in your own words, in English, Hindi or Hinglish.`);
+    $("q").focus();
+    poll();                                           // post the current status straight away
+  } catch (e) { $("loginErr").textContent = e.message; }
+}
+
+function say(who, text, note) {
+  const m = el("div", "msg " + who, text);
+  if (note) m.append(el("small", null, note));
+  $("log").append(m); $("log").scrollTop = $("log").scrollHeight;
+}
+
+function showSign(ev) {
+  const s = $("sign"); s.className = "sign"; s.textContent = "";
+  if (ev.status === "confirmed") {
+    s.classList.add("ok");
+    s.append(el("span", "sub", `Route ${ev.route}`), el("span", "big", `GATE ${ev.gate}`), el("span", "sub", ev.departure ? `Leaves ${ev.departure}` : ""));
+  } else if (ev.status === "move") {
+    s.classList.add("ok");
+    s.append(el("span", "sub", `Route ${ev.route} · moved`), el("span", "big", `GATE ${ev.gate}`), el("span", "sub", `Walk now · arrive by ${ev.arrive_by} · leaves ${ev.departure}`));
+  } else if (ev.status === "too_late") {
+    s.classList.add("late");
+    s.append(el("span", "sub", `Route ${ev.route} · moved to`), el("span", "big", `GATE ${ev.gate}`), el("span", "sub", "Too late to walk there. Tell the boarding staff now."));
+  } else if (ev.status === "departed") {
+    s.classList.add("gone");
+    s.append(el("span", "sub", ev.route ? `Route ${ev.route}` : "Your bus"), el("span", "big", "DEPARTED"), el("span", "sub", "Ask the transport desk for your next option"));
+  } else if (ev.status === "checking") {
+    s.classList.add("wait");
+    s.append(el("span", "sub", ev.route ? `Route ${ev.route}` : "Your bus"), el("span", "big", "CHECK WITH DESK"), el("span", "sub", "Gate not confirmed yet"));
+  } else {
+    const label = { no_identity: "Account not confirmed", no_pass: "No pass today", cancelled: "Pass cancelled" }[ev.status] || "No answer";
+    s.append(el("span", "sub", "Your gate"), el("span", "big", "—"), el("span", "sub", label));
+  }
+}
+
+function showEvidence(ev) {
+  const dl = $("ev"); dl.textContent = "";
+  const row = (k, v) => { dl.append(el("dt", null, k)); const dd = el("dd"); if (v instanceof Node) dd.append(v); else dd.textContent = v; dl.append(dd); };
+  const code = t => el("code", null, t);
+  row("Time", at().slice(11, 16) + " IST");
+  row("Identity", ev.identity ? `${ev.identity.staff} via alias ${ev.identity.alias}` : "No single active match");
+  if (ev.pass) row("Pass email", code(`${ev.pass.mail}: ${ev.pass.line}`));
+  if (ev.route) row("Route", ev.route);
+  if (ev.from_gate != null) row("You are at", `Gate ${ev.from_gate} · walk ${ev.walk_minutes} min · would arrive ${ev.arrive_by}`);
+  if (["confirmed", "checking", "move", "too_late", "departed"].includes(ev.status)) {
+    row("Sheet", ev.sheet ? `${ev.sheet.id} · rev ${ev.sheet.revision} · Gate ${ev.sheet.gate}` : (ev.sheet_why || "none valid"));
+    row("Marshal", ev.marshal ? `${ev.marshal.id} · rev ${ev.marshal.revision} · Gate ${ev.marshal.gate}` : (ev.marshal_why || "none valid"));
+    row("Result", ev.status === "departed" ? "Bus has left" : ev.status === "too_late" ? `Gate ${ev.gate}, not reachable in time` :
+        ev.gate != null ? `Both say Gate ${ev.gate}` : "Not confirmed: ask the transport desk");
+  }
+  if (ev.understood_via) row("Understood via", ev.understood_via);
+}
+
+let busy = false;
+function setBusy(on) {
+  busy = on;
+  for (const b of document.querySelectorAll("#askForm button, #quick button")) b.disabled = on;
+  $("q").disabled = on;
+}
+async function ask(text) {
+  if (busy || !text.trim()) return;                 // one question at a time: replies never arrive out of order
+  say("me", text, hhmm($("clk").value));
+  $("q").value = "";
+  setBusy(true);
+  const typing = el("div", "msg bot typing", "Chief is typing…");
+  $("log").append(typing); $("log").scrollTop = $("log").scrollHeight;
+  try {
+    const r = await api("/api/ask", { text, at: at() });
+    typing.remove();
+    say("bot", r.reply);
+    showSign(r.evidence); showEvidence(r.evidence);
+  } catch (e) {
+    typing.remove();
+    if (e.status === 401) { signOut(); $("loginErr").textContent = "Your session ended. Please sign in again."; }
+    else say("bot", "Sorry, something went wrong: " + e.message);
+  } finally {
+    setBusy(false); $("q").focus();
+  }
+}
+
+async function signOut() {
+  try { if (token) await api("/api/logout", {}); } catch (e) { /* already signed out */ }
+  token = null; me = null;
+  if (clockTimer) $("play").click();
+  $("alert").classList.add("hide");
+  $("main").classList.add("hide"); $("signin").classList.remove("hide");
+  $("sign").className = "sign"; $("ev").textContent = "";
+}
+
+$("loginForm").addEventListener("submit", e => { e.preventDefault(); signIn(); });
+$("askForm").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
+$("logout").addEventListener("click", signOut);
+$("clk").addEventListener("input", () => { $("clkOut").textContent = hhmm($("clk").value); });
+for (const t of ["Which gate for my bus?", "मेरी बस किस गेट से जाएगी?", "bhai office kaise pahunchu?", "What's for lunch?"]) {
+  const b = el("button", "chip", t); b.type = "button"; b.addEventListener("click", () => ask(t)); $("quick").append(b);
+}
+if (window.matchMedia("(max-width: 820px)").matches) $("why").open = false;
+
+/* ---- live alerts (APP-SPEC U-26) ---- */
+function showAlert(a) {
+  if (a.kind === "current") { say("bot", a.text, "Status at " + hhmm($("clk").value)); return; }   // starting point, no banner
+  $("alert").className = "alert" + (["too_late", "departed", "confirmed_late"].includes(a.kind) ? " late" : "");
+  $("alertText").textContent = a.text;
+  say("bot", a.text, "Update · " + hhmm($("clk").value));
+  try { if (window.Notification && Notification.permission === "granted") new Notification("Chief: bus update", { body: a.text }); } catch (e) { /* optional */ }
+}
+let polling = false;
+async function poll() {
+  if (!token || polling || busy) return;
+  polling = true;
+  try {
+    const r = await api("/api/status", { at: at() });
+    if (r.alert) { showAlert(r.alert); showSign(r.evidence); showEvidence(r.evidence); }
+    else if (!$("ev").childElementCount) { showSign(r.evidence); showEvidence(r.evidence); }
+  } catch (e) { if (e.status === 401) signOut(); }
+  finally { polling = false; }
+}
+setInterval(poll, 3000);
+let clockTimer = null;
+/* Moving the demo clock backwards starts a fresh conversation (APP-SPEC U-29) */
+let lastClock = Number($("clk").value);
+function freshStart(note) {
+  $("log").textContent = ""; $("alert").classList.add("hide");
+  $("sign").className = "sign"; $("sign").textContent = "";
+  $("sign").append(el("span", "sub", "Your gate"), el("span", "big", "—"), el("span", "sub", "Ask a question to see it"));
+  $("ev").textContent = "";
+  say("bot", note);
+}
+$("clk").addEventListener("input", () => {
+  const v = Number($("clk").value);
+  if (token && v < lastClock) freshStart(`Clock moved back to ${hhmm(v)}. Starting a fresh conversation, as if it were ${hhmm(v)} now.`);
+  lastClock = v;
+});
+$("clk").addEventListener("change", poll);
+$("alertClose").addEventListener("click", () => $("alert").classList.add("hide"));
+$("play").addEventListener("click", () => {
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false"); return; }
+  $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true");
+  clockTimer = setInterval(() => {
+    const c = $("clk");
+    if (Number(c.value) >= Number(c.max)) { $("play").click(); return; }
+    c.value = Number(c.value) + 1; $("clkOut").textContent = hhmm(c.value); poll();
+  }, 2000);
+});
+
+/* ---- simulated live change (APP-SPEC U-27) ---- */
+$("dApply").addEventListener("click", async () => {
+  const dep = $("dDep").value.trim();
+  try {
+    const r = await api("/api/demo/change", { gate: Number($("dGate").value), departure: dep || null, confirm: $("dConfirm").checked, at: at() });
+    $("dMsg").textContent = `Posted at ${hhmm($("clk").value)}: sheet ${r.sheet}` + (r.marshal ? ` and marshal ${r.marshal}` : " (no marshal confirmation)") + ".";
+    poll();
+  } catch (e) { $("dMsg").textContent = e.message; }
+});
+$("dReset").addEventListener("click", async () => {
+  try { await api("/api/demo/reset", {}); freshStart("Original data restored. Starting a fresh conversation."); $("dMsg").textContent = "Original data restored."; }
+  catch (e) { $("dMsg").textContent = e.message; }
+});
+$("notifyBtn").addEventListener("click", async () => {
+  try { const p = await Notification.requestPermission(); $("dMsg").textContent = p === "granted" ? "System alerts are on." : "System alerts were not allowed; in-page alerts still work."; }
+  catch (e) { $("dMsg").textContent = "This browser doesn't support system alerts; in-page alerts still work."; }
+});
+loadSamples();
+}
+</script>
+</body>
+</html>

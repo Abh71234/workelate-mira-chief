@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mira shuttle data map</title>
+<meta name="claude:search" content="A one-page explainer of the WorkElate Mira shuttle challenge: a diagram of how the six data files link together, a worked example of one real question at 08:52, a minute-by-minute timeline of the answer, the records that must be ignored, and the commands to run and grade the solution. Reads like a labelled scientific plate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#6fb3f2);--card:light-dark(#f6f7f9,#161a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 20px 64px}
+h1{font-weight:600;font-size:clamp(30px,4.4vw,48px);line-height:1.08;margin:36px 0 10px;max-width:22ch}
+h2{font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:56px 0 8px}
+p{max-width:70ch}.mute{color:var(--mute)}code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+
+<style>
+.lede{font-size:18px;margin:0 0 18px}
+figure{margin:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0 6px}
+figure svg{width:100%;height:auto;display:block}
+.bx{fill:var(--card);stroke:var(--ink);stroke-width:1.4}
+.t{fill:var(--ink);font:600 17px Literata,Georgia,serif}
+.f{fill:var(--mute);font:13px ui-monospace,Consolas,monospace}
+.tag{font:600 12px Literata,Georgia,serif}
+.e{stroke:var(--blue);stroke-width:2;fill:none;marker-end:url(#a)}
+.el{fill:var(--blue);font:italic 13px Literata,Georgia,serif}
+figcaption{font-size:14px;color:var(--mute);padding-top:6px}
+</style>
+<h1>At 08:52 Chief must say “ask the desk”; at 08:53 it can say “Gate 7”</h1>
+<p class="lede">Each question is answered by walking a chain through six files. Every link is checked against the question’s clock, so the same login gives different answers a minute apart.</p>
+<figure>
+<svg viewBox="0 0 980 470" role="img" aria-label="Diagram of how questions, aliases, staff, mail, dispatch and notes link together">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+<!-- questions -->
+<rect class="bx" x="10" y="180" width="180" height="112" rx="6"/>
+<text class="t" x="24" y="206">questions</text>
+<text class="f" x="24" y="230">org</text><text class="f" x="24" y="248">login (email)</text><text class="f" x="24" y="266">at (the clock)</text>
+<!-- aliases -->
+<rect class="bx" x="270" y="180" width="200" height="130" rx="6"/>
+<text class="t" x="284" y="206">aliases</text>
+<text class="f" x="284" y="230">org, email</text><text class="f" x="284" y="248">staff</text><text class="f" x="284" y="266">start ≤ t &lt; end</text>
+<rect x="284" y="280" width="70" height="20" rx="3" fill="var(--red)"/><text class="tag" x="292" y="295" fill="#fff">identity</text>
+<!-- staff -->
+<rect class="bx" x="560" y="24" width="180" height="104" rx="6"/>
+<text class="t" x="574" y="50">staff</text>
+<text class="f" x="574" y="74">org, staff</text><text class="f" x="574" y="92">active = true</text>
+<!-- notes -->
+<rect class="bx" x="790" y="24" width="180" height="130" rx="6"/>
+<text class="t" x="804" y="50">notes</text>
+<text class="f" x="804" y="74">org, owner</text><text class="f" x="804" y="92">text</text><text class="f" x="804" y="110">start ≤ t &lt; forgot</text>
+<rect x="804" y="124" width="46" height="20" rx="3" fill="var(--red)"/><text class="tag" x="812" y="139" fill="#fff">note</text>
+<!-- mail -->
+<rect class="bx" x="560" y="300" width="190" height="150" rx="6"/>
+<text class="t" x="574" y="326">mail</text>
+<text class="f" x="574" y="350">sender = tickets@…</text><text class="f" x="574" y="368">to (an address)</text><text class="f" x="574" y="386">sent, received ≤ t</text><text class="f" x="574" y="404">“Pass N | Board TRIP”</text>
+<rect x="574" y="418" width="68" height="20" rx="3" fill="var(--red)"/><text class="tag" x="582" y="433" fill="#fff">passage</text>
+<!-- dispatch -->
+<rect class="bx" x="790" y="270" width="180" height="180" rx="6"/>
+<text class="t" x="804" y="296">dispatch</text>
+<text class="f" x="804" y="320">org, trip, day</text><text class="f" x="804" y="338">kind: sheet|marshal</text><text class="f" x="804" y="356">revision, gate</text><text class="f" x="804" y="374">at ≤ t &lt; access_ends</text><text class="f" x="804" y="392">route</text>
+<rect x="804" y="418" width="70" height="20" rx="3" fill="var(--red)"/><text class="tag" x="812" y="433" fill="#fff">decision</text>
+<!-- edges -->
+<path class="e" d="M190 236H266"/><text class="el" x="196" y="226">login + org</text>
+<path class="e" d="M470 210C520 210 520 80 556 80"/><text class="el" x="478" y="130">staff key</text>
+<path class="e" d="M470 280C520 280 520 370 556 370"/><text class="el" x="406" y="352">every address of</text><text class="el" x="406" y="368">that staff → mail.to</text>
+<path class="e" d="M740 70H786"/><text class="el" x="742" y="62">= owner</text>
+<path class="e" d="M750 360H786"/><text class="el" x="752" y="352">trip</text>
+</svg>
+<figcaption>Blue arrows are the keys that join two files. Red tags show which output group each file decides. Every file is also filtered by <code>org</code> and by time.</figcaption>
+</figure>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px;margin-top:18px}
+.st{border-top:3px solid var(--blue);padding-top:10px}
+.st h3{font-size:18px;margin:0 0 6px}
+.st pre{background:var(--card);padding:10px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;margin:8px 0}
+.res{color:var(--red);font-weight:600}
+</style>
+<h2>One real question, followed link by link</h2>
+<p class="mute">Question <code>xea9e1cec7cb9</code> in the 1,000-person data: <code>mira.sen@tamarind.example</code>, company TW, at 08:52 IST, “I’m at Gate 4. Where should I go?”</p>
+<div class="steps">
+<div class="st"><h3>1 · Who is asking?</h3>
+<p>Find the alias row for that address in TW whose window contains 08:52, then check the person is active.</p>
+<pre>aliases xbe4f3cfa73f6
+  staff U00803  start Dec 3  end —
+staff   U00803  Mira Sen  active</pre>
+<p class="res">identity = U00803 via xbe4f3cfa73f6</p>
+<p class="mute">The same address also exists in company ZZ. That row is skipped.</p></div>
+<div class="st"><h3>2 · Which bus?</h3>
+<p>Collect U00803’s addresses, then the ticket mail sent to them that had arrived by 08:52. Highest pass number wins.</p>
+<pre>mail x8856150b7694
+  tickets@tamarind.example → mira.sen@…
+  sent 08:40  received 08:40
+  Pass 7 | Board trip26344870def3</pre>
+<p class="res">passage = trip26344870def3</p>
+<p class="mute">The body says “Gate 4”. Gates in emails never count.</p></div>
+<div class="st"><h3>3 · Which gate?</h3>
+<p>For that trip and day, take the best valid approved sheet and the best valid confirmed marshal. They must agree.</p>
+<pre>sheet   xbc3fdffec541 rev5 Gate 7
+        posted 08:52 → counts
+marshal xd05aec2f7ba4 rev4 Gate 4
+        ends 08:52   → expired
+marshal x05a9ea6c97a7 rev5 Gate 7
+        posted 08:53 → not yet</pre>
+<p class="res">decision = R017, gate null → “ask the desk”</p></div>
+<div class="st"><h3>4 · Any note?</h3>
+<p>The person’s latest note that has started and not yet been forgotten.</p>
+<pre>notes xca8acd885385  owner U00803
+  “Wait by the blue kiosk”
+  start 08:41  forgot 08:54</pre>
+<p class="res">note = shown at 08:52, gone from 08:54</p></div>
+</div>
+
+<style>
+.tl{display:grid;gap:8px;margin-top:16px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,2.2fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tm{font-weight:600}
+.pill{padding:5px 10px;border-radius:4px;font-weight:600;font-size:15px;color:#fff;justify-self:start}
+.go{background:var(--blue)}.wait{background:var(--red)}
+.why{font-size:15px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:52px minmax(0,1fr)}.why{grid-column:1/-1}}
+</style>
+<h2>Mira’s answer, minute by minute</h2>
+<div class="tl" id="tl"></div>
+
+<style>.cmd pre{background:var(--card);padding:14px 16px;font:14px/1.6 ui-monospace,Consolas,monospace}</style>
+<h2>Records that look right but must be ignored</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Record</th><th>What it says</th><th>Why it is ignored</th></tr></thead>
+<tbody id="rej"></tbody>
+</table>
+</div>
+
+<h2>How to run it and grade it</h2>
+<div class="cmd">
+<p>Open a terminal in the copy’s <code>Mira</code> folder. On Windows use <code>python</code> (or <code>py</code>); on macOS and Linux use <code>python3</code>.</p>
+<pre>cd C:\Users\Lenovo\Downloads\WorkElate-Both-Participants-copy\Mira
+python run_all.py                                   # tests + both sizes + official checker
+
+python solve.py data\1000\shuttle -o pilot.jsonl     # pilot answers
+python check.py shuttle 1000 pilot.jsonl              # expect 20.00/20 PASS
+python solve.py data\10000\shuttle -o rollout.jsonl  # rollout answers
+python check.py shuttle 10000 rollout.jsonl           # expect 20.00/20 PASS
+
+python solve.py data\1000\shuttle --explain xea9e1cec7cb9   # evidence for one answer
+python -m unittest discover -s tests -v              # the spec tests</pre>
+</div>
+</main>
+
+<script>
+{
+const tl=[
+["08:43","Gate 4","go","Sheet rev 4 and marshal rev 4 both say Gate 4. Note shown."],
+["08:52","Ask the desk","wait","New sheet (Gate 7) counts from 08:52. Old marshal stopped at 08:52. New marshal not posted."],
+["08:53","Gate 7","go","Marshal rev 5 is posted. Sheet and marshal agree on Gate 7."],
+["08:54","Gate 7","go","The kiosk note is forgotten at 08:54 and disappears from the answer and the explanation."],
+["09:00","Gate 7","go","Pass 17 mail was sent 08:59 but arrives 09:04, so it is not used yet."],
+["09:03","Gate 7","go","Same evidence. The 09:10 sheet is still in the future."]];
+document.getElementById('tl').innerHTML=tl.map(([t,a,c,w])=>`<div class="row"><span class="tm">${t}</span><span class="pill ${c}">${a}</span><span class="why">${w}</span></div>`).join('');
+const rej=[
+["Alias in company ZZ","mira.sen@tamarind.example → U00803","Another organisation. Its data never enters the answer."],
+["Draft sheet rev 6","Gate 4","Only approved sheets and confirmed marshals count."],
+["Sheet rev 8","Gate 4, posted 09:10","Not posted yet at question time."],
+["Marshal row for 13 Dec","Gate 4","Wrong service day."],
+["tickets@tamarind-ops.example","Pass 16 …","Look-alike sender. Only tickets@tamarind.example counts."],
+["dispatch-chat “I heard Gate 3”","Gate 3, quoting a Pass 14","Chat and quoted replies never authorise a gate."],
+["Ticket xc8949dabd746 to badge.825431@old.example","Pass 4 for the same trip, sent 08:04, addressed to Priya Rao","At 08:04 that badge address belonged to Priya Rao (U00802). Mira only took it over at 08:30."]];
+document.getElementById('rej').innerHTML=rej.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
